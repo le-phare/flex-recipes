@@ -62,4 +62,4 @@ paths = ['''(?:^|/)config/secrets/dev/dev\.decrypt\.private\.php$''']
 
 [[allowlists]]
 description = "the dependencies, the cache and the installed assets, that git ignores in a Symfony application"
-paths = ['''(?:^|/)vendor/''', '''(?:^|/)var/''', '''(?:^|/)public/bundles/''', '''(?:^|/)node_modules/''']
+paths = ['''^(?:vendor|var|public/bundles)/''', '''(?:^|/)node_modules/''']
