@@ -9,6 +9,11 @@
     "test": "phpunit"
   },
   "copy-from-recipe": {
-    ".editorconfig": ".editorconfig"
-  }
+    ".editorconfig": ".editorconfig",
+    ".gitleaks.toml": ".gitleaks.toml"
+  },
+  "gitignore": [
+    "/%CONFIG_DIR%/secrets/*/*.decrypt.private.php",
+    "!/%CONFIG_DIR%/secrets/dev/dev.decrypt.private.php"
+  ]
 }
