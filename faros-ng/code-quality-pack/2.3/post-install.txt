@@ -1,0 +1,21 @@
+<bg=blue;fg=white>                         </>
+<bg=blue;fg=white> Secrets scan (gitleaks) </>
+<bg=blue;fg=white>                         </>
+
+  * <fg=blue>Add</> a job to your CI that runs <comment>gitleaks dir . --redact</>
+    with the image <comment>zricethezav/gitleaks:v8.30.1</>: gitleaks reads <comment>.gitleaks.toml</> by itself
+
+  * <fg=blue>Add</> to this job, on a merge request, with <comment>GIT_DEPTH: 0</>:
+    <comment>gitleaks git . --redact --log-opts="$CI_MERGE_REQUEST_DIFF_BASE_SHA..$CI_COMMIT_SHA"</>
+    It reads each commit of the merge request: a secret that a later commit removes stays in the history, change it
+
+  * <fg=blue>Set</> <comment>entrypoint: [""]</> on this image in GitLab CI: its entrypoint is
+    <comment>gitleaks</>, that refuses the shell of the job script
+
+  * <fg=blue>Run</> <comment>pre-commit install</> to scan the staged changes before each commit
+
+  * <fg=blue>Replace</> the <comment>!ChangeMe!</> and <comment>guest</> passwords that the recipes write in <comment>.env</>,
+    for example with a URL without a password: <comment>postgresql://app@127.0.0.1:5432/app</>
+
+  * <fg=blue>Mark</> a value of the tests or of the CI that is no secret
+    with a <comment>gitleaks:allow</> comment at the end of its line

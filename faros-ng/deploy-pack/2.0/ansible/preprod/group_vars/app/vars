@@ -6,6 +6,7 @@ application_environment: preprod
 
 # Store Bitwarden Secrets Manager secrets into a mapping (beware: change UUIDs for each environment)
 lephare_bitwarden_secrets:
+    app_secret: "{{ lookup('bitwarden.secrets.lookup', '<UUID of Bitwarden Secret: app_secret>', base_url='https://vault.bitwarden.eu', api_url='https://vault.bitwarden.eu/api', identity_url='https://identity.bitwarden.eu') }}"
     bdd_host: "{{ lookup('bitwarden.secrets.lookup', '<UUID of Bitwarden Secret: bdd_host>', base_url='https://vault.bitwarden.eu', api_url='https://vault.bitwarden.eu/api', identity_url='https://identity.bitwarden.eu') }}"
     bdd_name: "{{ lookup('bitwarden.secrets.lookup', '<UUID of Bitwarden Secret: bdd_name>', base_url='https://vault.bitwarden.eu', api_url='https://vault.bitwarden.eu/api', identity_url='https://identity.bitwarden.eu') }}"
     bdd_password: "{{ lookup('bitwarden.secrets.lookup', '<UUID of Bitwarden Secret: bdd_password>', base_url='https://vault.bitwarden.eu', api_url='https://vault.bitwarden.eu/api', identity_url='https://identity.bitwarden.eu') }}"

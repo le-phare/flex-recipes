@@ -1,0 +1,65 @@
+title = "Aland Symfony Gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "symfony-app-secret"
+description = "APP_SECRET of a Symfony application with a value in a versioned file"
+regex = '''(?m)(?:^|[^\w${\r\n])APP_SECRET(?:['"]|\))?[ \t]*(?:=>|[=:])[ \t]*['"]?([^\s'"#,]+)'''
+keywords = ["app_secret"]
+
+[[rules.allowlists]]
+description = "a reference to a value that is not in the file: $VAR, ${VAR}, %env(VAR)%, {{ var }}, {% ... %}, <placeholder>"
+regexes = ['''^[$%]''', '''^\{[{%]''', '''^<''']
+
+[[rules]]
+id = "symfony-framework-secret"
+description = "framework.secret of a Symfony application with a value in a versioned file"
+path = '''(?:^|/)config/packages/(?:[^/]+/)*framework\.(?:ya?ml|php)$'''
+regex = '''(?m)(?:^|[ \t{(\[,>])(?:secret[ \t]*:|['"]secret['"][ \t]*=>|secret\()[ \t]*['"]?([^\s'"#,)]+)'''
+keywords = ["secret"]
+
+[[rules.allowlists]]
+description = "a reference to a value that is not in the file: %env(APP_SECRET)%, %kernel.secret%, env('APP_SECRET')"
+regexes = ['''^[$%]''', '''^env\(''']
+
+[[rules]]
+id = "credential-uri"
+description = "password in the connection URL of a service, as the !ChangeMe! and guest passwords that the recipes of Symfony write in .env"
+regex = '''(?i)\b(?:https?|postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|rediss?|amqps?|ldaps?|smtps?|ftps?|ssh)://[^:/@\s'"`]{0,128}:([^/@\s'"`]{1,256})@'''
+keywords = ["://"]
+
+[[rules.allowlists]]
+description = "a reference to a password that is not in the file: ${VAR}, {{ var }}, %env(VAR)%, <placeholder>, ***"
+regexes = ['''^\$\{''', '''^\{\{''', '''^%''', '''^<''', '''^\*+$''']
+
+[[rules]]
+id = "symfony-vault-decrypt-key"
+description = "decryption key of a Symfony secrets vault, that decrypts the secrets of its environment"
+path = '''(?:^|/)config/secrets/[^/]+/[^/]+\.decrypt\.private\.php$'''
+
+[[allowlists]]
+description = "the references of Symfony to an env var, as %env(APP_SECRET)%, or to a parameter, as %kernel.secret%"
+regexes = ['''^%env\([^%\s()]+\)%$''', '''^%[\w.-]+%$''']
+
+[[allowlists]]
+description = "the APP_SECRET of .env.dev and .env.test, that holds the value of the development and of the tests"
+targetRules = ["symfony-app-secret", "generic-api-key"]
+condition = "AND"
+paths = ['''(?:^|/)\.env\.(?:dev|test)(?:\.local)?$''']
+regexTarget = "line"
+regexes = ['''(?m)^[ \t]*APP_SECRET[ \t]*=''']
+
+[[allowlists]]
+description = "the connection URLs of .env.dev and .env.test, that hold the values of the development and of the tests"
+targetRules = ["credential-uri"]
+paths = ['''(?:^|/)\.env\.(?:dev|test)$''']
+
+[[allowlists]]
+description = "the decryption key of the dev vault, that the Symfony documentation allows to commit"
+paths = ['''(?:^|/)config/secrets/dev/dev\.decrypt\.private\.php$''']
+
+[[allowlists]]
+description = "the dependencies, the cache and the installed assets, that git ignores in a Symfony application"
+paths = ['''^(?:vendor|var|public/bundles)/''', '''(?:^|/)node_modules/''']
